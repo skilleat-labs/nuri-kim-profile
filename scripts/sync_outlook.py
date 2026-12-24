@@ -94,6 +94,7 @@ def build_graph_event(e: dict) -> dict:
     if start_time and end_time:
         payload = {
             "subject": label,
+            "isAllDay": False,  # 종일 → 시간 지정으로 바꿀 때 없으면 Graph가 400으로 거부
             "start":   {"dateTime": f"{date}T{start_time}:00", "timeZone": "Asia/Seoul"},
             "end":     {"dateTime": f"{date}T{end_time}:00",   "timeZone": "Asia/Seoul"},
             "showAs":  show_as,
