@@ -270,16 +270,15 @@
     }
    ]
   },
-  "2027-03-24": {
+  "2027-03-25": {
    "state": "closed",
    "lectures": [
     {
-     "label": "도커 교육",
-     "status": "confirmed",
-     "start": "09:00",
-     "end": "17:00",
-     "mode": "offline",
-     "region": "강남"
+     "label": "쿠버네티스 교육",
+     "status": "tentative",
+     "start": "13:00",
+     "end": "18:00",
+     "mode": "online"
     }
    ]
   },
