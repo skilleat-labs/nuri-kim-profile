@@ -70,16 +70,13 @@ GitHub Pages로 배포 중: **profile.skilleat.com**
 
 ## 캘린더 데이터 관리
 
-`calendar.html`에는 강의 일정이 JavaScript 배열 `EVENTS`로 하드코딩되어 있음.
+업무 일정의 원본은 아웃룩이다. `.github/workflows/sync-outlook.yml`이 약 15분마다 `scripts/pull_outlook.py`로 아웃룩을 읽어 `schedule.json`을 만들고, `calendar.html`이 그 파일을 보여 준다.
 
-```js
-// 이벤트 구조 예시
-{ date: '2026-08-11', label: '직무 강연', time: '14:00~16:00', mode: '오프라인' }
-```
-
-- `mode`: `'온라인'` | `'오프라인'` | `'휴무'` 등
-- 같은 날짜에 여러 이벤트 등록 가능 (다중 이벤트 지원)
-- `admin.html`에서 관리자가 일정을 추가/수정 가능
+- 일정을 바꾸려면 아웃룩을 고친다. `schedule.json`은 손으로 고치지 않는다.
+- 제목이 `[강의]`로 시작하는 일정만 과정 주제, 지역명, 온라인/오프라인이 나온다. 고객사 이름과 다른 일정의 제목은 나가지 않는다.
+- `calendar.html`의 `PAST_DATES`는 2026-12-24까지의 기록이다.
+- `admin.html`은 후기 관리에만 쓴다. 일정 편집은 사이트에 반영되지 않는다.
+- 자세한 규칙은 `.claude/skills/profile-update/SKILL.md`에 있다.
 
 ---
 
@@ -92,4 +89,4 @@ GitHub Pages로 배포 중: **profile.skilleat.com**
 
 ## 작업 규칙
 
-- **일정 관련 변경 요청** (추가/수정/삭제 등)은 파일 수정 후 `git commit` + `git push`까지 자동으로 처리한다. 별도로 요청하지 않아도 됨.
+- **일정 관련 변경 요청**(추가, 수정, 삭제)은 아웃룩이나 구글 캘린더에서 처리한다. 저장소를 고치지 않는다.

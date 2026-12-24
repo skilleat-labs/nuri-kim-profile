@@ -11,7 +11,7 @@ import json
 import os
 import re
 import sys
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 
 OUT = "schedule.json"
 START = date(2026, 12, 25)      # 이날부터 아웃룩이 원본. 그 전은 calendar.html에 남은 기록
@@ -41,7 +41,7 @@ TOPICS = [
 
 
 # 이 목록에 있는 지역명만 공개한다. 건물 이름과 주소는 나가지 않는다. 좁은 지역이 먼저다
-REGIONS = """선릉 강남 역삼 삼성동 잠실 서초 양재 판교 분당 가산 구로 마곡 여의도 을지로 광화문 종로 성수 홍대 마포 용산 상암
+REGIONS = """선릉 강남 역삼 사당 삼성동 잠실 서초 양재 판교 분당 가산 구로 마곡 여의도 을지로 광화문 종로 성수 홍대 마포 용산 상암
 수원 성남 용인 화성 평택 이천 안산 안양 고양 일산 파주 김포 원주 춘천 강릉 청주 천안 아산 세종 전주 군산 익산 여수 순천 목포 나주
 포항 구미 경주 창원 김해 거제 진주 서울 인천 부산 대구 광주 대전 울산 경기 강원 충북 충남 전북 전남 경북 경남 제주""".split()
 
@@ -157,7 +157,7 @@ def fetch(first, last):
 
 
 def main():
-    today = (datetime.utcnow() + timedelta(hours=9)).date()
+    today = datetime.now(timezone(timedelta(hours=9))).date()
     last = today.replace(day=1) + timedelta(days=DAYS_AHEAD)
     events = fetch(START, last)
     if not events:
