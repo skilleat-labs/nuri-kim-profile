@@ -270,6 +270,19 @@
     }
    ]
   },
+  "2027-03-24": {
+   "state": "closed",
+   "lectures": [
+    {
+     "label": "도커 교육",
+     "status": "confirmed",
+     "start": "09:00",
+     "end": "17:00",
+     "mode": "offline",
+     "region": "강남"
+    }
+   ]
+  },
   "2027-04-12": {
    "state": "closed",
    "lectures": [
