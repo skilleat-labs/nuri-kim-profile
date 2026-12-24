@@ -71,7 +71,8 @@
      "status": "confirmed",
      "start": "09:30",
      "end": "16:30",
-     "mode": "offline"
+     "mode": "offline",
+     "region": "사당"
     }
    ]
   },
@@ -89,7 +90,8 @@
      "status": "confirmed",
      "start": "09:30",
      "end": "16:30",
-     "mode": "offline"
+     "mode": "offline",
+     "region": "사당"
     }
    ]
   },
@@ -191,7 +193,8 @@
    "lectures": [
     {
      "label": "Copilot Studio 교육",
-     "status": "tentative"
+     "status": "tentative",
+     "mode": "offline"
     }
    ]
   },
@@ -200,7 +203,8 @@
    "lectures": [
     {
      "label": "Copilot Studio 교육",
-     "status": "tentative"
+     "status": "tentative",
+     "mode": "offline"
     }
    ]
   },
@@ -209,7 +213,8 @@
    "lectures": [
     {
      "label": "Copilot Studio 교육",
-     "status": "tentative"
+     "status": "tentative",
+     "mode": "offline"
     }
    ]
   },
