@@ -256,6 +256,7 @@
     .cal-cell.available {
       cursor: pointer;
     }
+    .cal-nego { display: inline-block; margin-top: 6px; padding: 1px 7px; border: 1px solid var(--border); border-radius: 4px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
     .cal-cell.available:hover {
       background: var(--accent-tint);
     }
@@ -491,6 +492,7 @@
       <span class="legend-item">
         <span style="display:inline-block;width:36px;height:16px;border:1.5px dashed rgba(255,255,255,0.35);border-radius:4px;flex-shrink:0"></span>미확정
       </span>
+      <span class="legend-item"><span class="cal-nego" style="margin-top:0;border-color:rgba(255,255,255,0.35);color:inherit">협의</span>협의 가능</span>
       <span class="legend-item"><span class="legend-dot past"></span>지난 날짜</span>
       <span class="legend-item" style="color:rgba(255,255,255,0.5);font-size:17px;">🔴 공휴일</span>
     </div>
@@ -548,205 +550,95 @@
 
 <script>
   // ============================================================
-  // ★ 강의 일정 관리 — 이 배열만 수정하면 달력에 반영됩니다 ★
-  // 형식: 'YYYY-MM-DD' or 'YYYY-MM-DD:레이블'
-  // 레이블 생략 시 "강의 예정"으로 표시됩니다.
+  // 2026-12-24까지의 기록. 그 뒤 일정은 아웃룩에서 자동으로 만든 schedule.json을 쓴다.
+  // 일정을 바꾸려면 이 파일이 아니라 아웃룩을 고친다.
   // ============================================================
-  // ★ 형식: 'YYYY-MM-DD:레이블:confirmed' 또는 'YYYY-MM-DD:레이블:tentative'
-  // ★ 시간/장소 포함: 'YYYY-MM-DD:레이블:confirmed:HH:MM:HH:MM:online' (또는 :offline)
-  // ★ 세 번째 값 생략 시 → confirmed(확정) 처리
-  const BUSY_DATES = [
-    // 7월
-    '2026-07-08:취업 컨설팅:confirmed',
-    '2026-07-10:취업 컨설팅:confirmed',
-    '2026-07-15:Copilot Training:confirmed',
-    '2026-07-16:Copilot Training:confirmed',
-    '2026-07-20:온라인 강의 제작:confirmed',
-    '2026-07-21:온라인 강의 제작:confirmed',
-    '2026-07-22:온라인 강의 제작:confirmed',
-    '2026-07-23:온라인 강의 제작:confirmed',
-    '2026-07-24:온라인 강의 제작:confirmed',
-    '2026-07-27:온라인 강의 제작:confirmed',
-    '2026-07-28:온라인 강의 제작:confirmed',
+  const PAST_DATES = [
+    '2026-07-08:컨설팅:confirmed',
+    '2026-07-10:컨설팅:confirmed',
+    '2026-07-15:Microsoft Copilot 교육:confirmed',
+    '2026-07-16:Microsoft Copilot 교육:confirmed',
     '2026-07-29:멘토링:confirmed:18:00:20:00:online',
-    '2026-07-30:AI/AX 컨설팅 (가산):confirmed:13:30:14:30:offline',
-    '2026-07-31::blocked',
-    // 8월
-    '2026-08-01::blocked',
-    '2026-08-02::blocked',
-    '2026-08-03:내부 일정:휴무',
-    '2026-08-04:내부 일정:휴무',
-    '2026-08-05:내부 일정:휴무',
-    '2026-08-06:내부 일정:휴무',
-    '2026-08-07:내부 일정:휴무',
-    '2026-08-08::blocked',
-    '2026-08-09::blocked',
-    '2026-08-10:광주전남 인프라 교육:confirmed:19:00:22:00:online',
-    '2026-08-11:직무 강연:confirmed:14:00:16:00:offline',
-    '2026-08-11:광주전남 인프라 교육:confirmed:19:00:22:00:online',
-    '2026-08-12:광주전남 인프라 교육:confirmed:19:00:22:00:online',
-    '2026-08-13:기업 · 도커 강의:confirmed:14:00:18:00:online',
-    '2026-08-14:기업 · 도커 강의:confirmed:14:00:18:00:online',
-    '2026-08-17:AZ-900 강의:confirmed:09:00:15:30:online',
-    '2026-08-18:AZ-900 강의:confirmed:09:00:15:30:online',
-    '2026-08-19:AZ-900 강의:confirmed:09:00:15:30:online',
-    '2026-08-20:AZ-900 강의:confirmed:14:00:17:00:offline',
-    '2026-08-21:Copilot 웨비나:confirmed:14:00:16:00:online',
-    '2026-08-24:멀캠 · 쿠버네티스 (선릉):confirmed:09:30:17:30:offline',
-    '2026-08-25:멀캠 · 쿠버네티스 (선릉):confirmed:09:30:17:30:offline',
-    '2026-08-26:멀캠 · 쿠버네티스 (선릉):confirmed:09:30:17:30:offline',
-    '2026-08-26:CKA 온라인 과외:confirmed',
-    '2026-08-27:멀캠 · 쿠버네티스 (선릉):confirmed:09:30:17:30:offline',
-    '2026-08-28:Copilot Studio 강의 (롯데케미칼):confirmed:09:00:17:00:offline',
-    '2026-08-29:CKA 온라인 과외:confirmed',
-    '2026-08-31:Copilot Studio 강의 (LG화학):confirmed:09:00:17:00:offline',
-    // 9월
-    '2026-09-01:Copilot Studio 강의 (LG화학):confirmed:09:00:17:00:offline',
-    '2026-09-02:Copilot Studio 강의 (롯데케미칼):confirmed:09:00:17:00:offline',
-    '2026-09-03:Copilot Studio 강의 (롯데케미칼):confirmed:09:00:17:00:offline',
-    '2026-09-04:내부 일정:휴무',
-    '2026-09-07:내부 일정:휴무',
-    '2026-09-14:내부 일정:휴무',
-    '2026-09-28:쿠버네티스 멀캠 선릉:confirmed:09:30:17:30',
-    '2026-09-29:쿠버네티스 멀캠 선릉:confirmed',
-    '2026-09-30:쿠버네티스 멀캠 선릉:confirmed',
-    '2026-10-01:쿠버네티스 멀캠 선릉:confirmed',
-
-    '2026-09-08:공공기관 클라우드:confirmed:10:00:17:00:offline',
-    '2026-09-09:공공기관 클라우드:confirmed:10:00:17:00:offline',
-    '2026-09-10:공공기관 클라우드:confirmed:10:00:17:00:offline',
-    '2026-09-11:공공기관 클라우드:confirmed:10:00:17:00:offline',
-    '2026-09-15:공공기관 클라우드:confirmed:10:00:17:00:offline',
-    '2026-09-16:공공기관 클라우드:confirmed:10:00:17:00:offline',
-    '2026-09-17:공공기관 클라우드:confirmed:10:00:17:00:offline',
-    '2026-09-18:공공기관 클라우드:confirmed:10:00:17:00:offline',
-    '2026-09-21:SK Ecoplant · Copilot Studio:confirmed:09:00:17:00:offline',
-    '2026-09-22:Copilot Agent 웨비나:confirmed:09:30:11:30:online',
-    '2026-09-22:Copilot Agent 웨비나:confirmed:14:00:16:00:online',
-    '2026-09-23:현대모비스 · GitHub Actions 강의:confirmed:09:00:17:00:offline',
-    // 10월
-    '2026-10-02:내부 일정:휴무',
-    '2026-10-06:과외:confirmed:21:00:22:30:offline',
-    '2026-10-06:미팅 (여의도):confirmed:15:00:17:00:offline',
-    '2026-10-07:LG전자 · Copilot & Power Automate:confirmed:13:00:17:00:offline',
-    '2026-10-08:내부 일정:휴무',
-    '2026-10-12:온라인 강의 제작:휴무',
-    '2026-10-13:기업 · 코파일럿 스튜디오 (강남):confirmed:14:00:16:00:offline',
-    '2026-10-14:온라인 강의 제작:휴무',
-    '2026-10-15:클로드 교육 (성수):confirmed:14:00:17:00:offline',
-    '2026-10-15:광주전남 쿠버네티스:confirmed:19:00:22:00:online',
-    '2026-10-16:광주전남 쿠버네티스:confirmed:19:00:22:00:online',
-    '2026-10-19:광주전남 쿠버네티스:confirmed:19:00:22:00:online',
-    '2026-10-20:광주전남 쿠버네티스:confirmed:19:00:22:00:online',
-    '2026-10-21:클로드 교육 (성수):confirmed:14:00:17:00:offline',
-    '2026-10-21:광주전남 쿠버네티스:confirmed:19:00:22:00:online',
-    '2026-10-22:클로드 교육 (성수):confirmed:14:00:17:00:offline',
-    '2026-10-23:온라인 강의 제작:휴무:16:00',
-    '2026-10-23:비공개 일정:confirmed:11:00:14:00',
-    '2026-10-26:군산대학교 AI-901:confirmed:10:00:17:00:offline',
-    '2026-10-27:군산대학교 AI-901:confirmed:10:00:17:00:offline',
-    '2026-10-28:군산대학교 AI-901:confirmed:10:00:17:00:offline',
-    '2026-10-29:군산대학교 AI-901:confirmed:10:00:17:00:offline',
-    // 11월
-    '2026-11-06:온라인 강의 제작:휴무:13:00',
-    '2026-11-09:온라인 강의 제작:휴무',
-    '2026-11-09:미팅:confirmed:13:00:17:00',
-    '2026-11-13:코파일럿 스튜디오 · 대기업 (마곡):confirmed:10:00:17:00:offline',
-    '2026-11-10:GitHub Copilot (분당):confirmed:09:00:17:00:offline',
-    '2026-11-11:내부 일정:휴무',
-    '2026-11-12:코파일럿 스튜디오 · 대기업:confirmed:09:00:17:00:offline',
-    '2026-11-16:온라인 강의 제작:휴무',
-    '2026-11-16:개인일정:휴무:09:00:14:00',
-    '2026-11-16:미팅:confirmed:14:00:17:00',
-    '2026-11-17:코파일럿 기초 (강남):confirmed:14:00:18:00:offline',
-    '2026-11-18:코파일럿 기초 (강남):confirmed:14:00:18:00:offline',
-    '2026-11-19:코파일럿 심화 (강남):confirmed:14:00:18:00:offline',
-    '2026-11-19:온라인 강의 리허설:confirmed:19:00:20:00:online',
-    '2026-11-20:코파일럿 심화 (강남):confirmed:14:00:18:00:offline',
-    '2026-11-23:쿠버네티스 멀캠 선릉:confirmed:09:30:17:30:offline',
-    '2026-11-24:쿠버네티스 멀캠 선릉:confirmed:09:30:17:30:offline',
-    '2026-11-24:온라인 강의:confirmed:21:00:22:00:online',
-    '2026-11-25:쿠버네티스 멀캠 선릉:confirmed:09:30:17:30:offline',
-    '2026-11-26:쿠버네티스 멀캠 선릉:confirmed:09:30:17:30:offline',
-    '2026-11-26:DDD서울 사전미팅:confirmed:21:00:21:30:online',
-    '2026-11-27:온라인 강의 제작:휴무',
-    '2026-11-30:온라인 강의 제작:휴무',
-    '2026-10-16:바이브코딩 기업 잠실 오프라인 교육:confirmed:09:00:11:00:offline',
-    '2026-10-30:코파일럿 · 대기업 (서초):confirmed:13:00:16:00:offline',
-    '2026-11-02:코파일럿 · 대기업 (서초):confirmed:13:00:16:00:offline',
-    '2026-11-03:Git 기초 (분당):confirmed:09:00:17:00:offline',
-    '2026-11-04:젠스타메이트 을지로:confirmed:09:30:11:30:offline',
-    '2026-11-04:코파일럿 · 대기업 (서초):confirmed:13:00:16:00:offline',
-    '2026-11-05:코파일럿 · 대기업 (서초):confirmed:13:00:16:00:offline',
-    '2026-11-06:코파일럿 · 대기업 (서초):confirmed:08:30:11:30:offline',
-    '2026-12-01:온라인 강의 제작:휴무',
-    '2026-12-02:온라인 강의 제작:휴무',
-    '2026-12-03:온라인 강의 제작:휴무',
-    '2026-12-04:DDD Seoul (마이크로소프트):confirmed:09:00:17:00:offline',
-    '2026-12-06:Microsoft recap:confirmed:10:00:18:00:offline',
-    '2026-12-07:BS한양 Copilot Studio 기초:confirmed:09:00:17:00:offline',
-    // 12월 — SFA M365 Copilot 사용자 교육
-    '2026-12-08:SFA · M365 Copilot 기초 1차 A:confirmed:14:00:16:00:online',
-    '2026-12-10:SFA · M365 Copilot 기초 1차 B:confirmed:14:00:16:00:online',
-    '2026-12-15:SFA · M365 Copilot 기초 2차 A:confirmed:14:00:16:00:online',
-    '2026-12-17:SFA · M365 Copilot 기초 2차 B:confirmed:14:00:16:00:online',
-    // 12월 — 제약사 M365 전환 교육
-    '2026-12-11:온라인 강의 제작:휴무',
-    '2026-12-14:온라인 강의 제작:휴무',
-    '2026-12-09:제약사 · M365 기능 소개 1차:confirmed:10:00:11:00:online',
-    '2026-12-16:제약사 · M365 기능 소개 2차:confirmed:14:00:15:00:online',
-    '2026-12-18:온라인 강의 제작:휴무',
-    '2026-12-21:온라인 강의 제작:휴무',
-    '2026-12-22:온라인 강의 제작:휴무',
-    '2026-12-23:온라인 강의 제작:휴무',
-    '2026-12-24:온라인 강의 제작:휴무',
-    '2026-12-28:온라인 강의 제작:휴무',
-    '2026-12-29:온라인 강의 제작:휴무',
-    '2026-12-30:온라인 강의 제작:휴무',
-    '2026-12-31:온라인 강의 제작:휴무',
-    // 2027년 1월
-    '2027-01-04:온라인 강의 제작:휴무',
-    '2027-01-05:온라인 강의 제작:휴무',
-    '2027-01-06:온라인 강의 제작:휴무',
-    '2027-01-07:온라인 강의 제작:휴무',
-    '2027-01-08:온라인 강의 제작:휴무',
-    '2027-01-11:온라인 강의 제작:휴무',
-    '2027-01-12:SFA Copilot 심화교육:confirmed:online',
-    '2027-01-13:코파일럿 강의 (원주):confirmed:offline',
-    '2027-01-14:SFA Copilot 심화교육:confirmed:online',
-    '2027-01-15:Dole Korea · Copilot Studio Basic (6시간):confirmed:09:30:16:30:offline',
-    '2027-01-18:온라인 강의 제작:휴무',
-    '2027-01-19:Dole Korea · Copilot Studio Basic (6시간):confirmed:09:30:16:30:offline',
-    '2027-01-20:온라인 강의 제작:휴무',
-    '2027-01-21:온라인 강의 제작:휴무',
-    '2027-01-22:온라인 강의 제작:휴무',
-    '2027-01-27:사내강사 양성과정 · 대기업 (전남):tentative:13:00:18:00:offline',
-    '2027-01-28:사내강사 양성과정 · 대기업 (전남):tentative:09:00:14:00:offline',
-    '2027-01-29:온라인 강의 제작:휴무',
-    // 2027년 2월
-    '2027-02-01:쿠버네티스 AIops 교육 멀캠:confirmed:09:30:17:30:offline',
-    '2027-02-02:쿠버네티스 AIops 교육 멀캠:confirmed:09:30:17:30:offline',
-    '2027-02-03:쿠버네티스 AIops 교육 멀캠:confirmed:09:30:17:30:offline',
-    '2027-02-04:쿠버네티스 AIops 교육 멀캠:confirmed:09:30:17:30:offline',
-    '2027-02-05:개인 일정:blocked',
-    '2027-02-10:Copilot Studio 강의:tentative:offline',
-    '2027-02-11:Copilot Studio 강의:tentative:offline',
-    '2027-02-12:Copilot Studio 강의:tentative:offline',
-    // 2027년 3월
-    '2027-03-02:쿠버네티스 교육 멀캠:confirmed:09:30:17:30:offline',
-    '2027-03-03:쿠버네티스 교육 멀캠:confirmed:09:30:17:30:offline',
-    '2027-03-04:쿠버네티스 교육 멀캠:confirmed:09:30:17:30:offline',
-    '2027-03-05:쿠버네티스 교육 멀캠:confirmed:09:30:17:30:offline',
-    // 2027년 4월
-    '2027-04-12:쿠버네티스 AIops 교육 멀캠:confirmed:09:30:17:30:offline',
-    '2027-04-13:쿠버네티스 AIops 교육 멀캠:confirmed:09:30:17:30:offline',
-    '2027-04-14:쿠버네티스 AIops 교육 멀캠:confirmed:09:30:17:30:offline',
-    '2027-04-15:쿠버네티스 AIops 교육 멀캠:confirmed:09:30:17:30:offline',
-    // 2027년 5월
-    '2027-05-18:쿠버네티스 교육 멀캠:confirmed:09:30:17:30:offline',
-    '2027-05-19:쿠버네티스 교육 멀캠:confirmed:09:30:17:30:offline',
-    '2027-05-20:쿠버네티스 교육 멀캠:confirmed:09:30:17:30:offline',
-    '2027-05-21:쿠버네티스 교육 멀캠:confirmed:09:30:17:30:offline',
+    '2026-07-30:컨설팅:confirmed:13:30:14:30:offline:가산',
+    '2026-08-10:기업 교육:confirmed:19:00:22:00:online',
+    '2026-08-11:기업 교육:confirmed:19:00:22:00:online',
+    '2026-08-11:특강:confirmed:14:00:16:00:offline',
+    '2026-08-12:기업 교육:confirmed:19:00:22:00:online',
+    '2026-08-13:도커 교육:confirmed:14:00:18:00:online',
+    '2026-08-14:도커 교육:confirmed:14:00:18:00:online',
+    '2026-08-17:Azure 교육:confirmed:09:00:15:30:online',
+    '2026-08-18:Azure 교육:confirmed:09:00:15:30:online',
+    '2026-08-19:Azure 교육:confirmed:09:00:15:30:online',
+    '2026-08-20:Azure 교육:confirmed:14:00:17:00:offline',
+    '2026-08-21:Microsoft Copilot 교육:confirmed:14:00:16:00:online',
+    '2026-08-24:쿠버네티스 교육:confirmed:09:30:17:30:offline:선릉',
+    '2026-08-25:쿠버네티스 교육:confirmed:09:30:17:30:offline:선릉',
+    '2026-08-26:쿠버네티스 교육:confirmed:09:30:17:30:offline:선릉',
+    '2026-08-27:쿠버네티스 교육:confirmed:09:30:17:30:offline:선릉',
+    '2026-08-28:Copilot Studio 교육:confirmed:09:00:17:00:offline',
+    '2026-08-31:Copilot Studio 교육:confirmed:09:00:17:00:offline',
+    '2026-09-01:Copilot Studio 교육:confirmed:09:00:17:00:offline',
+    '2026-09-02:Copilot Studio 교육:confirmed:09:00:17:00:offline',
+    '2026-09-03:Copilot Studio 교육:confirmed:09:00:17:00:offline',
+    '2026-09-08:클라우드 교육:confirmed:10:00:17:00:offline',
+    '2026-09-09:클라우드 교육:confirmed:10:00:17:00:offline',
+    '2026-09-10:클라우드 교육:confirmed:10:00:17:00:offline',
+    '2026-09-11:클라우드 교육:confirmed:10:00:17:00:offline',
+    '2026-09-15:클라우드 교육:confirmed:10:00:17:00:offline',
+    '2026-09-16:클라우드 교육:confirmed:10:00:17:00:offline',
+    '2026-09-17:클라우드 교육:confirmed:10:00:17:00:offline',
+    '2026-09-18:클라우드 교육:confirmed:10:00:17:00:offline',
+    '2026-09-21:Copilot Studio 교육:confirmed:09:00:17:00:offline',
+    '2026-09-22:Microsoft Copilot 교육:confirmed:09:30:11:30:online',
+    '2026-09-22:Microsoft Copilot 교육:confirmed:14:00:16:00:online',
+    '2026-09-23:GitHub Actions 교육:confirmed:09:00:17:00:offline',
+    '2026-09-28:쿠버네티스 교육:confirmed:09:30:17:30:offline:선릉',
+    '2026-09-29:쿠버네티스 교육:confirmed:::::offline:선릉',
+    '2026-09-30:쿠버네티스 교육:confirmed:::::offline:선릉',
+    '2026-10-01:쿠버네티스 교육:confirmed:::::offline:선릉',
+    '2026-10-07:Power Automate 교육:confirmed:13:00:17:00:offline',
+    '2026-10-13:Copilot Studio 교육:confirmed:14:00:16:00:offline:강남',
+    '2026-10-15:생성형 AI 교육:confirmed:14:00:17:00:offline:성수',
+    '2026-10-15:쿠버네티스 교육:confirmed:19:00:22:00:online',
+    '2026-10-16:바이브코딩 교육:confirmed:09:00:11:00:offline:잠실',
+    '2026-10-16:쿠버네티스 교육:confirmed:19:00:22:00:online',
+    '2026-10-19:쿠버네티스 교육:confirmed:19:00:22:00:online',
+    '2026-10-20:쿠버네티스 교육:confirmed:19:00:22:00:online',
+    '2026-10-21:생성형 AI 교육:confirmed:14:00:17:00:offline:성수',
+    '2026-10-21:쿠버네티스 교육:confirmed:19:00:22:00:online',
+    '2026-10-22:생성형 AI 교육:confirmed:14:00:17:00:offline:성수',
+    '2026-10-26:생성형 AI 교육:confirmed:10:00:17:00:offline',
+    '2026-10-27:생성형 AI 교육:confirmed:10:00:17:00:offline',
+    '2026-10-28:생성형 AI 교육:confirmed:10:00:17:00:offline',
+    '2026-10-29:생성형 AI 교육:confirmed:10:00:17:00:offline',
+    '2026-10-30:Microsoft Copilot 교육:confirmed:13:00:16:00:offline:서초',
+    '2026-11-02:Microsoft Copilot 교육:confirmed:13:00:16:00:offline:서초',
+    '2026-11-03:Git 교육:confirmed:09:00:17:00:offline:분당',
+    '2026-11-04:Microsoft Copilot 교육:confirmed:13:00:16:00:offline:서초',
+    '2026-11-04:기업 교육:confirmed:09:30:11:30:offline:을지로',
+    '2026-11-05:Microsoft Copilot 교육:confirmed:13:00:16:00:offline:서초',
+    '2026-11-06:Microsoft Copilot 교육:confirmed:08:30:11:30:offline:서초',
+    '2026-11-10:GitHub Copilot 교육:confirmed:09:00:17:00:offline:분당',
+    '2026-11-12:Copilot Studio 교육:confirmed:09:00:17:00:offline',
+    '2026-11-13:Copilot Studio 교육:confirmed:10:00:17:00:offline:마곡',
+    '2026-11-17:Microsoft Copilot 교육:confirmed:14:00:18:00:offline:강남',
+    '2026-11-18:Microsoft Copilot 교육:confirmed:14:00:18:00:offline:강남',
+    '2026-11-19:Microsoft Copilot 교육:confirmed:14:00:18:00:offline:강남',
+    '2026-11-20:Microsoft Copilot 교육:confirmed:14:00:18:00:offline:강남',
+    '2026-11-23:쿠버네티스 교육:confirmed:09:30:17:30:offline:선릉',
+    '2026-11-24:기업 교육:confirmed:21:00:22:00:online',
+    '2026-11-24:쿠버네티스 교육:confirmed:09:30:17:30:offline:선릉',
+    '2026-11-25:쿠버네티스 교육:confirmed:09:30:17:30:offline:선릉',
+    '2026-11-26:쿠버네티스 교육:confirmed:09:30:17:30:offline:선릉',
+    '2026-12-04:기업 교육:confirmed:09:00:17:00:offline',
+    '2026-12-06:기업 교육:confirmed:10:00:18:00:offline',
+    '2026-12-07:Copilot Studio 교육:confirmed:09:00:17:00:offline',
+    '2026-12-08:Microsoft Copilot 교육:confirmed:14:00:16:00:online',
+    '2026-12-09:Microsoft Copilot 교육:confirmed:10:00:11:00:online',
+    '2026-12-10:Microsoft Copilot 교육:confirmed:14:00:16:00:online',
+    '2026-12-15:Microsoft Copilot 교육:confirmed:14:00:16:00:online',
+    '2026-12-16:Microsoft Copilot 교육:confirmed:14:00:15:00:online',
+    '2026-12-17:Microsoft Copilot 교육:confirmed:14:00:16:00:online',
   ];
   // ============================================================
 
@@ -799,6 +691,19 @@
     '2027-10-03': '개천절',
     '2027-10-09': '한글날',
     '2027-12-25': '크리스마스',
+    '2027-02-09': '설날 대체공휴일',
+    '2027-05-01': '노동절',
+    '2027-05-03': '노동절 대체공휴일',
+    '2027-05-13': '부처님오신날',
+    '2027-07-17': '제헌절',
+    '2027-07-19': '제헌절 대체공휴일',
+    '2027-08-16': '광복절 대체공휴일',
+    '2027-09-14': '추석 연휴',
+    '2027-09-15': '추석',
+    '2027-09-16': '추석 연휴',
+    '2027-10-04': '개천절 대체공휴일',
+    '2027-10-11': '한글날 대체공휴일',
+    '2027-12-27': '크리스마스 대체공휴일',
   };
   // ============================================================
 
@@ -809,44 +714,46 @@
   // Parse busy dates into a map: 'YYYY-MM-DD' → [{ label, status, startTime, endTime, mode }, ...]
   const busyMap = {};
 
+  function placeText(mode, region) {
+    return [region, mode === 'online' ? '온라인' : '오프라인'].filter(Boolean).join(' / ');
+  }
+
   function addToBusyMap(dateStr, event) {
     if (!busyMap[dateStr]) busyMap[dateStr] = [];
     busyMap[dateStr].push(event);
   }
 
-  // 하드코딩 배열 먼저 파싱
-  BUSY_DATES.forEach(entry => {
+  // 지난 기록
+  PAST_DATES.forEach(entry => {
     const parts = entry.split(':');
-    // Format: 'YYYY-MM-DD:label:status' or 'YYYY-MM-DD:label:status:HH:MM:HH:MM:online/offline'
-    const startTime = parts.length >= 5 ? parts[3] + ':' + parts[4] : '';
-    const endTime   = parts.length >= 7 ? parts[5] + ':' + parts[6] : '';
+    // Format: 'YYYY-MM-DD:label:status' or 'YYYY-MM-DD:label:status:HH:MM:HH:MM:online/offline:지역'
+    const startTime = parts[3] && parts[4] ? parts[3] + ':' + parts[4] : '';
+    const endTime   = parts[5] && parts[6] ? parts[5] + ':' + parts[6] : '';
     const mode      = parts.length >= 8 ? parts[7] : '';
+    const region    = parts[8] || '';
     addToBusyMap(parts[0], {
       label:  parts[1] || '일정 있음',
       status: parts[2] || 'confirmed',
-      startTime, endTime, mode
+      startTime, endTime, mode, region
     });
   });
 
-  // 관리자 페이지 localStorage 데이터가 있으면 덮어씀 (시간 포함)
-  try {
-    const saved = localStorage.getItem('sk_busy_dates');
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        Object.keys(busyMap).forEach(k => delete busyMap[k]);
-        parsed.forEach(e => {
-          addToBusyMap(e.date, {
-            label:     e.label || '',
-            status:    e.status || 'confirmed',
-            startTime: e.startTime || '',
-            endTime:   e.endTime || '',
-            mode:      e.mode || ''
-          });
-        });
-      }
-    }
-  } catch(e) {}
+  // 날짜별 문의 상태: closed(마감) | negotiable(협의 가능). 없으면 문의 가능
+  let stateMap = {}, scheduleFrom = null, scheduleTo = null;
+
+  async function loadSchedule() {
+    const res = await fetch('schedule.json', { cache: 'no-cache' });
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    if (!data.from || !data.to || !data.days) throw new Error();
+    Object.entries(data.days).forEach(([date, day]) => {
+      if (day.state) stateMap[date] = day.state;
+      (day.lectures || []).forEach(e => addToBusyMap(date, {
+        label: e.label, status: e.status, startTime: e.start || '', endTime: e.end || '', mode: e.mode || '', region: e.region || ''
+      }));
+    });
+    scheduleFrom = data.from; scheduleTo = data.to;
+  }
 
   let currentYear, currentMonth;
 
@@ -897,9 +804,13 @@
       const isPast = date < today;
       const isToday = date.getTime() === today.getTime();
       const busyEntries = busyMap[dateStr] || [];
-      const hasEvents = busyEntries.length > 0 && busyEntries.some(e => e.status !== 'blocked');
+      const hasEvents = busyEntries.length > 0;
+      const state = stateMap[dateStr];
+      // 불러오지 못한 날을 "문의 가능"으로 보여 주지 않는다
+      const known = scheduleFrom && dateStr >= scheduleFrom && dateStr < scheduleTo;
       const isBusy = hasEvents && !isPast;
-      const isBlocked = busyEntries.length > 0 && !isPast && busyEntries.every(e => e.status === 'blocked');
+      const isBlocked = !isPast && !isBusy && (!known || state === 'closed' || !!holidayName);
+      const isNegotiable = !isPast && !isBusy && !isBlocked && state === 'negotiable';
 
       if (isToday) classes.push('today');
 
@@ -911,6 +822,7 @@
         classes.push('busy');
       } else {
         classes.push('available');
+        if (isNegotiable) classes.push('negotiable');
       }
 
       cell.className = classes.join(' ');
@@ -934,7 +846,7 @@
 
       // Busy labels (blocked은 라벨 없음, 지난 날짜는 흐릿하게 표시)
       if (isBusy || (isPast && hasEvents)) {
-        const visibleEntries = busyEntries.filter(e => e.status !== 'blocked')
+        const visibleEntries = busyEntries.slice()
           .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
         if (visibleEntries.length > 0 && !isPast) cell.classList.add('has-time');
 
@@ -951,7 +863,7 @@
           agendaDays.push({ d, dow, entries: visibleEntries });
         }
 
-        visibleEntries.forEach(({ label, status, startTime, endTime, mode }) => {
+        visibleEntries.forEach(({ label, status, startTime, endTime, mode, region }) => {
           const tipTime = (startTime && endTime) ? ` (${startTime}~${endTime})` : '';
 
           const eventWrap = document.createElement('div');
@@ -973,7 +885,7 @@
           if (mode === 'online' || mode === 'offline') {
             const modeEl = document.createElement('div');
             modeEl.className = `cal-mode-badge ${mode}`;
-            modeEl.textContent = mode === 'online' ? '온라인' : '오프라인';
+            modeEl.textContent = placeText(mode, region);
             eventWrap.appendChild(modeEl);
           }
 
@@ -988,11 +900,18 @@
         });
       }
 
+      if (isNegotiable) {
+        const nego = document.createElement('span');
+        nego.className = 'cal-nego';
+        nego.textContent = '협의';
+        cell.appendChild(nego);
+      }
+
       // Hover hint for available
       if (!isPast && !isBusy && !isBlocked) {
         const hint = document.createElement('div');
         hint.className = 'cal-hover-hint';
-        hint.textContent = '문의 메일 보내기 →';
+        hint.textContent = isNegotiable ? '협의 가능 · 문의하기 →' : '문의 메일 보내기 →';
         cell.appendChild(hint);
       }
 
@@ -1007,7 +926,7 @@
         });
         cell.setAttribute('role', 'button');
         cell.setAttribute('tabindex', '0');
-        cell.setAttribute('aria-label', `${currentMonth + 1}월 ${d}일 교육 문의`);
+        cell.setAttribute('aria-label', `${currentMonth + 1}월 ${d}일 교육 문의${isNegotiable ? ' (협의 가능)' : ''}`);
         cell.addEventListener('keydown', e => {
           if (e.key === 'Enter' || e.key === ' ') cell.click();
         });
@@ -1027,18 +946,18 @@
     const el = document.getElementById('calAgenda');
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const head = `<div class="ag-head"><strong>${currentMonth + 1}월 일정</strong>
-      <span>점 없는 날짜를 누르면 문의 메일이 작성됩니다</span></div>`;
+      <span>선택할 수 있는 날짜를 누르면 문의 메일이 작성됩니다</span></div>`;
     if (!days.length) {
-      el.innerHTML = head + '<div class="ag-empty">이번 달 남은 일정이 없습니다. 모든 날짜 문의 가능해요.</div>';
+      el.innerHTML = head + '<div class="ag-empty">이번 달에 공개된 강의 일정이 없습니다.</div>';
       return;
     }
     el.innerHTML = head + days.map(({ d, dow, entries }) => `
       <div class="ag-row">
         <div class="ag-date">${d}<small>${DAY_KO[dow]}요일</small></div>
-        <div>${entries.map(({ label, status, startTime, endTime, mode }) => `
+        <div>${entries.map(({ label, status, startTime, endTime, mode, region }) => `
           <div class="ag-item">
             <div class="ag-meta">${startTime ? esc(startTime) + (endTime ? '~' + esc(endTime) : '~') : ''}
-              ${mode === 'online' || mode === 'offline' ? `<span class="cal-mode-badge ${mode}">${mode === 'online' ? '온라인' : '오프라인'}</span>` : ''}</div>
+              ${mode === 'online' || mode === 'offline' ? `<span class="cal-mode-badge ${mode}">${esc(placeText(mode, region))}</span>` : ''}</div>
             <div class="ag-label ${status}">${status === 'tentative' ? '△ ' : ''}${esc(label)}</div>
           </div>`).join('')}
         </div>
@@ -1081,6 +1000,10 @@
   });
 
   init();
+  loadSchedule().then(render).catch(() => {
+    document.getElementById('calAgenda').insertAdjacentHTML('beforebegin',
+      '<p style="padding:14px 4px;font-size:15px;color:var(--text-muted)">지금은 일정을 불러오지 못했습니다. 희망 날짜를 메일로 보내 주시면 확인해 드리겠습니다.</p>');
+  });
 
   // ── REVIEWS ──
   async function loadAndRenderReviews() {

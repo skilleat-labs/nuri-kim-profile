@@ -1,15 +1,19 @@
 name: Sync Outlook Calendar
 
+# 아웃룩 → schedule.json. 아웃룩은 읽기만 한다. 실행 기록은 공개되므로 일정 제목을 출력하지 않는다.
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'calendar.html'
+  schedule:
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
+
+concurrency:
+  group: sync-outlook
+  cancel-in-progress: false
 
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: write
 
@@ -20,21 +24,25 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install dependencies
-        run: pip install requests
+      - run: pip install -q requests
 
-      - name: Sync to Outlook
+      - run: python scripts/test_pull_outlook.py
+
+      - name: Read Outlook
         env:
           AZURE_TENANT_ID:     ${{ secrets.AZURE_TENANT_ID }}
           AZURE_CLIENT_ID:     ${{ secrets.AZURE_CLIENT_ID }}
           AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
           AZURE_USER_EMAIL:    ${{ secrets.AZURE_USER_EMAIL }}
-        run: python scripts/sync_outlook.py
+        run: python scripts/pull_outlook.py ${{ github.ref != 'refs/heads/main' && '--dry-run' || '' }}
 
-      - name: Commit tracking file
+      - name: Commit when changed
+        if: github.ref == 'refs/heads/main'
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add .github/outlook_sync_ids.json
-          git diff --staged --quiet || git commit -m "chore: update outlook sync tracking"
+          git add schedule.json
+          git diff --staged --quiet && exit 0
+          git commit -m "chore: 아웃룩 일정 반영"
+          git pull --rebase origin main
           git push
