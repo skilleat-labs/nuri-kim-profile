@@ -134,7 +134,15 @@
    "state": "negotiable"
   },
   "2027-01-30": {
-   "state": "closed"
+   "state": "closed",
+   "lectures": [
+    {
+     "label": "Copilot Studio 교육",
+     "status": "confirmed",
+     "mode": "offline",
+     "region": "강남"
+    }
+   ]
   },
   "2027-02-01": {
    "state": "closed",
