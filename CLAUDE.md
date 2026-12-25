@@ -73,7 +73,7 @@ GitHub Pages로 배포 중: **profile.skilleat.com**
 업무 일정의 원본은 아웃룩이다. `.github/workflows/sync-outlook.yml`이 약 15분마다 `scripts/pull_outlook.py`로 아웃룩을 읽어 `schedule.json`을 만들고, `calendar.html`이 그 파일을 보여 준다.
 
 - 일정을 바꾸려면 아웃룩을 고친다. `schedule.json`은 손으로 고치지 않는다.
-- 제목이 `[강의]`로 시작하는 일정만 과정 주제, 지역명, 온라인/오프라인이 나온다. 고객사 이름과 다른 일정의 제목은 나가지 않는다.
+- 제목이 `[강의]`로 시작하는 일정은 과정 주제, 지역명, 온라인/오프라인이 나온다. 제목이 제작, 촬영, 편집으로 끝나는 일정은 "온라인 강의 제작"이나 "영상 콘텐츠 제작"으로 나오고 마감된다. 고객사 이름과 다른 일정의 제목은 나가지 않는다.
 - `calendar.html`의 `PAST_DATES`는 2026-12-24까지의 기록이다.
 - `admin.html`은 후기 관리에만 쓴다. 일정 편집은 사이트에 반영되지 않는다.
 - 자세한 규칙은 `.claude/skills/profile-update/SKILL.md`에 있다.

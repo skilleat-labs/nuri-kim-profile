@@ -51,8 +51,13 @@ class Test(unittest.TestCase):
         self.assertIsNone(one(ev("a", "2027-03-10T10:00", "2027-03-10T17:00", responseStatus={"response": "declined"})))
         self.assertIsNone(one(ev("저녁 약속", "2027-03-10T19:00", "2027-03-10T21:00")))
 
-    def test_production_and_evening_lecture_are_negotiable(self):
-        self.assertEqual(one(ev("온라인 강의 제작", "2027-03-10T00:00", "2027-03-11T00:00", isAllDay=True, showAs="oof")), {"state": "negotiable"})
+    def test_production_is_shown_and_closed(self):
+        for title, label in [("온라인 강의 제작", "온라인 강의 제작"), ("온라인 영상 콘텐츠 제작", "영상 콘텐츠 제작"), ("가나전자 영상 촬영", "영상 콘텐츠 제작")]:
+            self.assertEqual(one(ev(title, "2027-03-10T00:00", "2027-03-11T00:00", isAllDay=True, showAs="oof")),
+                             {"state": "closed", "lectures": [{"label": label, "status": "confirmed"}]})
+        self.assertEqual(one(ev("가나전자 영상 제작 미팅", "2027-03-10T10:00", "2027-03-10T11:00")), {"state": "negotiable"})
+
+    def test_evening_lecture_is_negotiable(self):
         self.assertEqual(one(ev("[강의] 쿠버네티스", "2027-03-10T19:00", "2027-03-10T22:00"))["state"], "negotiable")
 
     def test_multi_day_all_day(self):

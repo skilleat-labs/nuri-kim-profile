@@ -2,7 +2,8 @@
 """아웃룩을 읽어 공개용 schedule.json을 만든다. 아웃룩은 읽기만 한다.
 
 이 저장소와 실행 기록은 공개다. 일정 제목, 장소, 참석자, 오류 응답 본문을 출력하지 않는다.
-- 제목이 [강의]로 시작하는 일정만 목록에 나온다. 과정 이름은 아래 TOPICS의 문구로만 바꿔 쓴다.
+- 제목이 [강의]로 시작하는 일정과 제작 일정만 목록에 나온다. 과정 이름은 아래 TOPICS의 문구로만,
+  제작 일정은 "온라인 강의 제작"이나 "영상 콘텐츠 제작"으로만 쓴다.
   제목을 그대로 옮기지 않으므로 고객사 이름은 나가지 않는다.
 - 장소는 온라인/오프라인과 REGIONS에 있는 지역명만 나간다.
 - 나머지 일정은 그날의 문의 상태(closed, negotiable)에만 쓴다.
@@ -19,7 +20,8 @@ DAYS_AHEAD = 365
 WORK = (time(9), time(18))
 CLOSE_HOURS = 4                 # 평일 낮에 이만큼 차 있으면 마감
 MARK = re.compile(r"^\s*\[\s*강의\s*\]")
-PRODUCTION = re.compile(r"^\s*온라인\s*강의\s*제작\s*$")
+# "온라인 강의 제작", "온라인 영상 콘텐츠 제작", "영상 촬영"처럼 제작, 촬영, 편집으로 끝나는 제목
+PRODUCTION = re.compile(r"(강의|영상|콘텐츠|컨텐츠)\s*(제작|촬영|편집)\s*$")
 
 # 위에서부터 처음 맞는 것을 쓴다
 TOPICS = [
@@ -113,10 +115,14 @@ def build(events, first, last):
                 if item not in slot["lectures"]:
                     slot["lectures"].append(item)
                 slot["closed" if daytime else "soft"] = True
-            elif PRODUCTION.match(subject):
-                slot["soft"] = True
-            elif daytime:
-                slot["blocks"].append((s, t))
+            else:
+                made = PRODUCTION.search(subject)
+                if made:
+                    item = {"label": "온라인 강의 제작" if made[1] == "강의" else "영상 콘텐츠 제작", "status": "confirmed"}
+                    if item not in slot["lectures"]:
+                        slot["lectures"].append(item)
+                if daytime:
+                    slot["blocks"].append((s, t))
             day += timedelta(days=1)
 
     days = {}
@@ -165,7 +171,7 @@ def main():
     data = build(events, START, last)
     text = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
     states = [d.get("state") for d in data["days"].values()]
-    print(f"읽음 {len(events)}개 / 강의 {sum(len(d.get('lectures', [])) for d in data['days'].values())}개"
+    print(f"읽음 {len(events)}개 / 공개 {sum(len(d.get('lectures', [])) for d in data['days'].values())}개"
           f" / 마감 {states.count('closed')}일 / 협의 {states.count('negotiable')}일")
     if "--dry-run" in sys.argv:
         print(text)     # 공개될 내용과 똑같다
