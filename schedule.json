@@ -133,6 +133,9 @@
   "2027-01-29": {
    "state": "negotiable"
   },
+  "2027-01-30": {
+   "state": "closed"
+  },
   "2027-02-01": {
    "state": "closed",
    "lectures": [
