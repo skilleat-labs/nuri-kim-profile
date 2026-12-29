@@ -98,6 +98,8 @@
     {
      "label": "Microsoft Copilot 교육",
      "status": "confirmed",
+     "start": "14:00",
+     "end": "16:00",
      "mode": "online"
     }
    ]
@@ -108,6 +110,8 @@
     {
      "label": "Microsoft Copilot 교육",
      "status": "confirmed",
+     "start": "16:00",
+     "end": "20:00",
      "mode": "offline",
      "region": "원주"
     }
