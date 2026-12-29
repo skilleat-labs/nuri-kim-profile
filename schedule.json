@@ -174,11 +174,11 @@
    "lectures": [
     {
      "label": "사내강사 양성 교육",
-     "status": "tentative",
+     "status": "confirmed",
      "start": "13:00",
      "end": "18:00",
      "mode": "offline",
-     "region": "전남"
+     "region": "목포"
     }
    ]
   },
@@ -187,11 +187,11 @@
    "lectures": [
     {
      "label": "사내강사 양성 교육",
-     "status": "tentative",
+     "status": "confirmed",
      "start": "09:00",
      "end": "14:00",
      "mode": "offline",
-     "region": "전남"
+     "region": "목포"
     }
    ]
   },
