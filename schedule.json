@@ -101,12 +101,7 @@
      "start": "14:00",
      "end": "16:00",
      "mode": "online"
-    }
-   ]
-  },
-  "2027-01-13": {
-   "state": "closed",
-   "lectures": [
+    },
     {
      "label": "Microsoft Copilot 교육",
      "status": "confirmed",
